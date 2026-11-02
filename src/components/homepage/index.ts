@@ -4,6 +4,7 @@ export { CategoryBadge } from './CategoryBadge';
 export { HeroHeadline } from './HeroHeadline';
 export { HeroActions } from './HeroActions';
 export { ProfilePortrait } from './ProfilePortrait';
+export { HeroVisual3D } from './HeroVisual3D';
 export { StatsCards } from './StatsCards';
 export { ServicesPanel } from './ServicesPanel';
 export { InteractiveCursor, CursorExperienceBadge } from './InteractiveCursor';

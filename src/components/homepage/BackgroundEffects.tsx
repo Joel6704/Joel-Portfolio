@@ -14,21 +14,19 @@ export const BackgroundEffects: React.FC = () => {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const springConfig = { damping: 30, stiffness: 90 };
+  const springConfig = { damping: 30, stiffness: 80 };
   const smoothX = useSpring(mouseX, springConfig);
   const smoothY = useSpring(mouseY, springConfig);
 
-  // Parallax transforms for ambient beam 1 (opposite shift for depth)
-  const beam1X = useTransform(smoothX, [-0.5, 0.5], [-24, 24]);
-  const beam1Y = useTransform(smoothY, [-0.5, 0.5], [-16, 16]);
+  // Parallax transforms for atmospheric beams
+  const beam1X = useTransform(smoothX, [-0.5, 0.5], [-25, 25]);
+  const beam1Y = useTransform(smoothY, [-0.5, 0.5], [-18, 18]);
 
-  // Parallax transforms for ambient beam 2
-  const beam2X = useTransform(smoothX, [-0.5, 0.5], [20, -20]);
-  const beam2Y = useTransform(smoothY, [-0.5, 0.5], [14, -14]);
+  const beam2X = useTransform(smoothX, [-0.5, 0.5], [22, -22]);
+  const beam2Y = useTransform(smoothY, [-0.5, 0.5], [16, -16]);
 
-  // Neon line subtle shift
-  const neonLineX = useTransform(smoothX, [-0.5, 0.5], [12, -12]);
-  const neonLineY = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
+  const gridParallaxX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const gridParallaxY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
 
   useEffect(() => {
     if (!isInteractive) return;
@@ -69,7 +67,7 @@ export const BackgroundEffects: React.FC = () => {
 
     window.addEventListener('resize', handleResize);
 
-    // Particle pool: 36 lightweight drifting particles with electric blue & purple accents
+    // Particle pool: 42 lightweight drifting particles with electric cyan, blue & purple accents
     interface Particle {
       x: number;
       y: number;
@@ -81,7 +79,7 @@ export const BackgroundEffects: React.FC = () => {
       hue: 'cyan' | 'purple' | 'blue';
     }
 
-    const particleCount = 36;
+    const particleCount = 42;
     const particles: Particle[] = [];
     const hues: ('cyan' | 'purple' | 'blue')[] = ['cyan', 'cyan', 'blue', 'purple'];
 
@@ -89,7 +87,7 @@ export const BackgroundEffects: React.FC = () => {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 1.5 + 0.6,
+        radius: Math.random() * 1.6 + 0.6,
         speedX: (Math.random() - 0.5) * 0.22,
         speedY: (Math.random() - 0.5) * 0.22 - 0.08,
         opacity: Math.random() * 0.5 + 0.15,
@@ -128,9 +126,9 @@ export const BackgroundEffects: React.FC = () => {
           ctx.shadowBlur = 8;
           ctx.shadowColor = '#008CFF';
         } else {
-          ctx.fillStyle = `rgba(0, 229, 255, ${p.opacity})`;
+          ctx.fillStyle = `rgba(0, 240, 255, ${p.opacity})`;
           ctx.shadowBlur = 8;
-          ctx.shadowColor = '#00E5FF';
+          ctx.shadowColor = '#00F0FF';
         }
         ctx.fill();
       }
@@ -148,19 +146,19 @@ export const BackgroundEffects: React.FC = () => {
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden select-none" aria-hidden="true">
-      {/* 1. Deep Midnight Navy Base Radial Gradient */}
+      {/* 1. Deep Midnight Navy / Almost-Black Base Gradient */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 90% 60% at 50% 0%, #06112C 0%, #04091A 40%, #030712 100%)',
+            'radial-gradient(ellipse 90% 65% at 50% -10%, #06112C 0%, #030818 45%, #02050E 100%)',
         }}
       />
 
-      {/* 2. Interactive Parallax Blue & Purple Light Beams */}
+      {/* 2. Soft Animated Blue & Purple Ambient Light Beams */}
       <motion.div
         style={isInteractive ? { x: beam1X, y: beam1Y } : undefined}
-        className="absolute top-[-10%] left-[12%] w-[680px] h-[480px] rounded-full opacity-20 filter blur-[90px] animate-pulse-slow pointer-events-none"
+        className="absolute top-[-5%] left-[8%] w-[680px] h-[520px] rounded-full opacity-25 filter blur-[95px] pointer-events-none"
       >
         <div
           className="w-full h-full rounded-full"
@@ -172,23 +170,28 @@ export const BackgroundEffects: React.FC = () => {
 
       <motion.div
         style={isInteractive ? { x: beam2X, y: beam2Y } : undefined}
-        className="absolute top-[18%] right-[5%] w-[580px] h-[580px] rounded-full opacity-25 filter blur-[100px] pointer-events-none"
+        className="absolute top-[12%] right-[4%] w-[620px] h-[620px] rounded-full opacity-30 filter blur-[105px] pointer-events-none"
       >
         <div
           className="w-full h-full rounded-full"
           style={{
-            background: 'radial-gradient(circle, #00E5FF 0%, #008CFF 40%, #8B5CF6 70%, transparent 85%)',
+            background: 'radial-gradient(circle, #00F0FF 0%, #008CFF 35%, #8B5CF6 65%, transparent 85%)',
           }}
         />
       </motion.div>
 
-      {/* 3. Subtle Workspace Photography Texture blended softly */}
-      <div
-        className="absolute inset-0 opacity-10 mix-blend-luminosity"
+      {/* 3. Subtle Cybernetic Coordinate Grid with Radial Vignette */}
+      <motion.div
+        className="absolute inset-0 opacity-[0.07] pointer-events-none"
         style={{
-          backgroundImage: 'url(/workspace-bg.jpg)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
+          ...(isInteractive ? { x: gridParallaxX, y: gridParallaxY } : {}),
+          backgroundImage: `
+            linear-gradient(rgba(0, 240, 255, 0.3) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 240, 255, 0.3) 1px, transparent 1px)
+          `,
+          backgroundSize: '48px 48px',
+          maskImage: 'radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%)',
+          WebkitMaskImage: 'radial-gradient(ellipse at 50% 30%, black 20%, transparent 75%)',
         }}
       />
 
@@ -198,46 +201,43 @@ export const BackgroundEffects: React.FC = () => {
         className="absolute inset-0 w-full h-full pointer-events-none z-10"
       />
 
-      {/* 5. Animated Curved Neon Lines near Bottom-Right with Subtle Parallax */}
-      <motion.div
-        style={isInteractive ? { x: neonLineX, y: neonLineY } : undefined}
-        className="absolute right-0 bottom-10 w-[350px] h-[260px] opacity-40 pointer-events-none"
-      >
+      {/* 5. Glowing Orbital Lines with Neon Trace */}
+      <div className="absolute right-0 bottom-12 w-[380px] h-[280px] opacity-40 pointer-events-none">
         <svg
-          viewBox="0 0 350 260"
+          viewBox="0 0 380 280"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-full"
         >
           <path
-            d="M 50 240 C 140 220, 240 160, 320 40"
+            d="M 40 260 C 140 230, 250 170, 350 40"
             stroke="url(#neon-line-grad)"
             strokeWidth="2"
             strokeLinecap="round"
             className="animate-neon-trace"
           />
           <path
-            d="M 20 260 C 120 230, 220 180, 340 80"
-            stroke="rgba(139, 92, 246, 0.25)"
+            d="M 10 280 C 120 240, 230 190, 370 80"
+            stroke="rgba(168, 85, 247, 0.25)"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
           <defs>
             <linearGradient id="neon-line-grad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#008CFF" stopOpacity="0.1" />
-              <stop offset="45%" stopColor="#00E5FF" stopOpacity="0.8" />
+              <stop offset="45%" stopColor="#00F0FF" stopOpacity="0.8" />
               <stop offset="85%" stopColor="#A855F7" stopOpacity="0.6" />
               <stop offset="100%" stopColor="#008CFF" stopOpacity="0.2" />
             </linearGradient>
           </defs>
         </svg>
-      </motion.div>
+      </div>
 
-      {/* 6. Subtle Vignette Border at Bottom */}
+      {/* 6. Seamless Bottom Vignette Gradient to transition cleanly into Next Sections */}
       <div
-        className="absolute inset-x-0 bottom-0 h-36 pointer-events-none"
+        className="absolute inset-x-0 bottom-0 h-40 pointer-events-none"
         style={{
-          background: 'linear-gradient(to top, #030712 10%, transparent 100%)',
+          background: 'linear-gradient(to top, #02050E 15%, transparent 100%)',
         }}
       />
     </div>
